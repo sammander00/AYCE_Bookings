@@ -5,6 +5,13 @@ const SESSION_CAPACITY = 100;
 const SLOT_SOFT_CAP    = 35;
 const SLOTS            = ['5:30', '6:00', '6:30'];
 
+/* ── SUMMER BREAK ──
+   LAST_SESSION_DATE: last Tuesday we run (YYYY-MM-DD). Later dates are hidden,
+   and once none are left the form is replaced by the summer-break screen.
+   To reopen: set to null. */
+const LAST_SESSION_DATE = '2026-12-08';
+const RETURN_MESSAGE    = 'early February';
+
 let appState = {
     numGuests: 1,
     selectedTime: null,
@@ -111,6 +118,7 @@ function initDatePicker() {
     for (let i = 0; i < 4; i++) {
         const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (i * 7), 12, 0, 0);
         const dateStr = localDateStr(d);
+        if (LAST_SESSION_DATE && dateStr > LAST_SESSION_DATE) break;
         appState.allDates.push(dateStr);
 
         const btn = document.createElement('button');
@@ -144,7 +152,13 @@ function initDatePicker() {
         if (i === 0) { firstBtn = btn; firstDateStr = dateStr; }
     }
 
-    // No date auto-selected — user must tap a date to load availability
+    // Season over: show the summer-break screen instead of the form
+    if (LAST_SESSION_DATE && appState.allDates.length === 0) {
+        var rm = document.getElementById('returnMessage');
+        if (rm) rm.textContent = RETURN_MESSAGE;
+        showScreen('closedPage');
+    }
+    // No date auto-selected - user must tap a date to load availability
 }
 initDatePicker();
 
